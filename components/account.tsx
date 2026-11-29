@@ -59,7 +59,7 @@ export function Account({ accessState }: { accessState?: string }) {
   return <section className="wrap section account-page">
     <h1>Mi cuenta</h1>
     <AccessNotice state={accessState} />
-    {!session.data ? noSession ? <div className="card account-card"><h2>Accede a TAYKA</h2><p>Crea tu cuenta con Google para vincular tu billetera y participar en un lote.</p><GoogleAccess /></div>
+    {!session.data ? noSession ? <div className="card account-card"><h2>Accede a TAYKA</h2><GoogleAccess /><p><Link href="/registro" className="text-link">Crear una cuenta</Link></p></div>
       : <LoadState error={session.error} retry={session.refetch} /> : <>
       <div className="card account-card"><div className="split"><h2>{session.data.usuario.nombres}</h2>
         <button className="button secondary" disabled={pending} onClick={async () => {
@@ -73,6 +73,7 @@ export function Account({ accessState }: { accessState?: string }) {
           finally { setPending(false); }
         }}>Cerrar sesión</button></div>
         <p>{session.data.usuario.correoElectronico}</p>{error && <p role="alert">{error}</p>}
+        <Link href="/tienda" className="text-link">Abrir o administrar mi tienda</Link>
         <WalletLink wallets={session.data.billeteras} />
       </div>
       <h2>Mis participaciones</h2>

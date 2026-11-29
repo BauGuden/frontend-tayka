@@ -108,6 +108,10 @@ export type Cuenta = {
   billeteras: { direccion: string; verificadaEn: string }[];
 };
 
+export type Tienda = { id: string; nombreComercial: string; ciudadId: string | null; estado: string; rol: string };
+
+export type ProductoTienda = { id: string; nombre: string; estado: string; ofertaId: string; grupoId: string | null };
+
 export type Participacion = {
   id: string;
   grupoId: string;

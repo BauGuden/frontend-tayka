@@ -45,9 +45,11 @@ export function Room({ id, accessState }: { id: string; accessState?: string }) 
   const unit = variant.data?.unidad;
   const reference = offer.data?.codigoMoneda === room.codigoMoneda ? offer.data.precioMinoristaReferencia : null;
   const max = data ? progress(data.cantidad, data.cantidadMinima).remaining : null;
-  const offerCapacity = data && offer.data?.cantidadMaxima ? decimal(offer.data.cantidadMaxima).minus(data.cantidad) : null;
-  const enabled = remaining !== null && remaining > 0 && room.estado === 'abierto' && !!data && !snapshot.isError && !!variant.data && !!offer.data && !offer.isError && !(offerCapacity?.lte(0));
   const missingBuyers = data ? decimal(String(data.minimoCompradores)).minus(data.compradores) : null;
+  const unitStep = ['pieza', 'caja', 'paquete'].includes(unit ?? '') ? '1' : '0.001';
+  const reserve = missingBuyers?.gt(1) ? missingBuyers.minus(1).times(unitStep) : '0';
+  const offerCapacity = data && offer.data?.cantidadMaxima ? decimal(offer.data.cantidadMaxima).minus(data.cantidad).minus(reserve) : null;
+  const enabled = remaining !== null && remaining > 0 && room.estado === 'abierto' && !!data && !snapshot.isError && !!variant.data && !!offer.data && !offer.isError && !(offerCapacity?.lte(0));
 
   return <section className="wrap section">
     <Link className="text-link" href={`/ofertas/${room.ofertaId}`}>← Volver a la oferta</Link>

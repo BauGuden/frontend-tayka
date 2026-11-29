@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
-import { get } from '@/lib/api';
+import { get, productMediaUrl } from '@/lib/api';
 import type { ArchivoProducto, Categoria, Ciudad, GrupoCompra, Oferta, Producto, ProgresoGrupo, Proveedor, Variante } from '@/lib/dto';
 import { decimal, money, progress, quantity, savings } from '@/lib/commerce';
 import { LoadState, useApi } from './data';
@@ -35,9 +35,9 @@ export function Meter({ current, minimum, unit }: { current: string; minimum: st
 function Media({ files, name }: { files: ArchivoProducto[]; name: string }) {
   if (!files.length) return <div className="placeholder" aria-label="Sin fotos disponibles">▧</div>;
   return <div className="gallery">{[...files].sort((a, b) => a.ordenVisualizacion - b.ordenVisualizacion).map(file => file.tipoArchivo === 'video'
-    ? <video key={file.id} controls preload="none" src={file.urlArchivo} aria-label={file.textoAlternativo ?? name} />
+    ? <video key={file.id} controls preload="none" src={productMediaUrl(file.urlArchivo)} aria-label={file.textoAlternativo ?? name} />
     // eslint-disable-next-line @next/next/no-img-element
-    : <img key={file.id} loading="lazy" src={file.urlArchivo} alt={file.textoAlternativo ?? name} />)}</div>;
+    : <img key={file.id} loading="lazy" src={productMediaUrl(file.urlArchivo)} alt={file.textoAlternativo ?? name} />)}</div>;
 }
 
 function CatalogPhoto({ productId, name, variantId }: { productId?: string; name: string; variantId?: string }) {
@@ -48,7 +48,7 @@ function CatalogPhoto({ productId, name, variantId }: { productId?: string; name
   return <div className="catalog-photo">{candidate && failed !== candidate.urlArchivo ? (
     // Product media is supplied by the catalog and may use partner hosts.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={candidate.urlArchivo} alt={candidate.textoAlternativo ?? name} loading="lazy" decoding="async" onError={() => setFailed(candidate.urlArchivo)} />
+    <img src={productMediaUrl(candidate.urlArchivo)} alt={candidate.textoAlternativo ?? name} loading="lazy" decoding="async" onError={() => setFailed(candidate.urlArchivo)} />
   ) : <div className="catalog-photo-empty">{files.isFetching || !productId ? '' : 'Foto no disponible'}</div>}</div>;
 }
 
