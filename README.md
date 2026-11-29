@@ -43,7 +43,7 @@ Después de iniciar sesión, el comprador puede vincular Phantom u otra billeter
 | `/tienda` | Alta del comercio y publicación con foto, precio y lote público |
 | `/demo` | Pruebas locales de interfaz, disponibles en desarrollo |
 
-El registro de participación requiere sesión y billetera verificada. NestJS vuelve a validar la oferta, el destino, la cantidad y el cupo antes de guardar. El pago real y el seguimiento logístico posterior dependen de sus integraciones de servidor. La firma de vinculación verifica únicamente la dirección de la billetera.
+El registro de participación requiere sesión y billetera verificada. NestJS vuelve a validar la oferta, el destino, la cantidad y el cupo antes de guardar. En desarrollo, Compra colectiva y Mi cuenta pueden mostrar los pagos de prueba cuando NestJS tiene Solana Localnet habilitado. La confirmación y los reembolsos se consultan en la API. La firma de vinculación verifica únicamente la dirección de la billetera.
 
 Una cuenta de comprador también puede abrir su tienda desde **Mi cuenta**. Al publicar se guardan el producto, la foto, la oferta y la compra colectiva en la misma transacción. La tienda declara su ciudad de retiro durante el registro y el precio se publica en bolivianos. Se aceptan fotos JPEG, PNG o WebP de hasta 2 MB.
 

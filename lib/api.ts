@@ -21,7 +21,8 @@ async function request<T>(path: string, params: Record<string, string>, init: Re
   });
   if (!response.ok) {
     const messages: Record<number, string> = { 400: 'La consulta contiene datos inválidos.', 401: 'Inicia sesión con Google.', 403: 'Tu cuenta no tiene acceso a esta acción.', 404: 'Este recurso ya no está disponible.', 413: 'La foto supera el tamaño permitido de 2 MB.', 503: 'TAYKA está temporalmente fuera de servicio.' };
-    const detail = init.method === 'POST' && [400, 401, 403, 409].includes(response.status)
+    const detail = (init.method === 'POST' && [400, 401, 403, 409].includes(response.status) ||
+      path.includes('/mi-pago') && response.status === 503)
       ? (await response.json().catch(() => null) as { message?: unknown } | null)?.message : undefined;
     throw new ApiError(response.status, typeof detail === 'string' ? detail : messages[response.status] ?? 'No pudimos consultar TAYKA.');
   }

@@ -161,3 +161,57 @@ footer { background: #efebfa; }
   .room-tile { grid-template-columns: 76px minmax(0, 1fr); }
   .room-tile .catalog-photo { aspect-ratio: 1; }
 }
+
+.collective-payment {
+  border-top: 1px solid var(--line, #ddd5ec);
+  margin-block: 1rem;
+  padding-block-start: 0.75rem;
+}
+
+.collective-payment-amount {
+  font-size: 0.87rem;
+  margin-block: 0.5rem;
+}
+
+.collective-payment-status p,
+.collective-payment-review p {
+  margin-block: 0.5rem;
+}
+
+.collective-payment-review {
+  margin-block: 0.75rem;
+}
+
+.collective-payment-review dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+  margin-block: 0.75rem;
+}
+
+.collective-payment-review dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.collective-payment summary {
+  cursor: pointer;
+}
+
+.collective-payment details {
+  margin-block: 0.75rem;
+}
+
+.collective-payment code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.paid-progress {
+  border-top: 1px solid var(--line, #ddd5ec);
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+}
