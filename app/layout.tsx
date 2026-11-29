@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { DataProvider } from '@/components/data';
-import { ShowcaseNav } from '@/components/demo/session';
+import { Brand, StoreHeader } from '@/components/storefront';
 import './globals.css';
 import './showcase.css';
+import './storefront.css';
 
 export const metadata: Metadata = {
   title: 'TAYKA | Compra colectiva',
@@ -14,12 +14,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return <html lang="es-BO">
     <body>
       <a className="skip" href="#contenido">Ir al contenido</a>
-      <ShowcaseNav />
-      <DataProvider><main id="contenido">{children}</main></DataProvider>
+      <DataProvider><StoreHeader /><main id="contenido">{children}</main></DataProvider>
       <footer><div className="wrap showcase-footer">
-        <Link href="/" className="logo">✳ TAYKA</Link>
+        <Brand />
         <span>Compra colectiva · Bolivia</span>
-        <Link href="/en-vivo">Versión conectada al backend</Link>
       </div></footer>
     </body>
   </html>;

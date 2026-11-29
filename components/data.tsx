@@ -24,6 +24,6 @@ export function LoadState({ error, retry }: { error: Error | null; retry: () => 
   if (!error) return <div className="skeleton" role="status" aria-label="Cargando datos" />;
   return <div className="notice" role="alert">
     <p>{error instanceof ApiError ? error.message : 'No pudimos conectar con la API de TAYKA.'}</p>
-    <button className="button secondary" onClick={retry}>Reintentar</button>
+    <button type="button" className="button secondary" onClick={retry}>Reintentar</button>
   </div>;
 }

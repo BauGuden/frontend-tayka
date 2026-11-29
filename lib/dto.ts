@@ -102,3 +102,22 @@ export type ProgresoGrupo = {
   cantidad: string;
   compradores: string;
 };
+
+export type Cuenta = {
+  usuario: { nombres: string; apellidos: string; correoElectronico: string };
+  billeteras: { direccion: string; verificadaEn: string }[];
+};
+
+export type Participacion = {
+  id: string;
+  grupoId: string;
+  codigoGrupo: string;
+  titulo: string;
+  cantidad: string;
+  moneda: string;
+  totalAdeudado: string | null;
+  cargoEnvio: string;
+  modalidadEntrega: 'retiro' | 'envio';
+  estado: string;
+  estadoGrupo: string;
+};

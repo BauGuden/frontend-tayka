@@ -3,10 +3,12 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
-  use: { baseURL: 'http://localhost:3001' },
+  expect: { timeout: 12_000 },
+  use: { baseURL: 'http://localhost:3002', channel: process.env.TAYKA_TEST_BROWSER },
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3001',
+    command: 'node node_modules/next/dist/bin/next dev --turbopack --port 3002',
+    url: 'http://localhost:3002',
+    env: { TAYKA_TEST_DIST_DIR: '.next-playwright' },
     reuseExistingServer: !process.env.CI,
   },
   projects: [

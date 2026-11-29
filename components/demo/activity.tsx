@@ -32,7 +32,7 @@ function OrderDetail({ order, product, close }: { order: DemoOrder; product: Dem
       <div><dt>Equivalente de prueba</dt><dd>{order.sol} SOL</dd></div>
     </dl>
     <SignatureProof key={order.id} payment={order} />
-    <Link href={`/demo/salas/${order.product}`} className="showcase-inline" onClick={close}>Visitar la sala →</Link>
+    <Link href={`/demo/compras-colectivas/${order.product}`} className="showcase-inline" onClick={close}>Ver compra colectiva →</Link>
   </DemoDialog>;
 }
 
@@ -51,7 +51,7 @@ export function ShowcaseActivity() {
   const units = mine.reduce((sum, order) => sum + order.amount, 0);
 
   return <section className="wrap showcase orders-page">
-    <Link className="showcase-inline" href="/#mercado">← Volver al mercado</Link>
+    <Link className="showcase-inline" href="/demo#mercado">← Volver al mercado</Link>
     <header className="orders-header">
       <div>
         <span className="showcase-kicker">COMPRAS COLECTIVAS</span>
@@ -83,7 +83,7 @@ export function ShowcaseActivity() {
             <span className="order-thumbnail product-thumbnail-empty" aria-hidden="true">▦</span>}
           <div className="order-item-copy">
             <p className="order-reference">{order.id.slice(0, 8).toUpperCase()} · <time dateTime={order.date}>{orderDate.format(new Date(order.date))}</time></p>
-            <Link href={`/demo/salas/${item.id}`}>{item.title}</Link>
+            <Link href={`/demo/compras-colectivas/${item.id}`}>{item.title}</Link>
             <p>{order.amount} {order.amount === 1 ? item.unit : item.plural} · {productPrice(order.total)} · {order.sol} SOL demo</p>
           </div>
           <div className="order-item-actions">
@@ -95,7 +95,7 @@ export function ShowcaseActivity() {
     </> : <div className="orders-empty">
       <h2>Tu primer lote te espera</h2>
       <p>Este perfil todavía no tiene reservas.</p>
-      <Link href="/#mercado" className="showcase-button primary">Explorar salas →</Link>
+      <Link href="/demo#mercado" className="showcase-button primary">Explorar compras colectivas →</Link>
     </div>}
     {login && <ProfilePicker close={() => setLogin(false)} />}
     {selected && product && <OrderDetail order={selected} product={product} close={() => setSelectedId(undefined)} />}

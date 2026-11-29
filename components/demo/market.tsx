@@ -29,7 +29,7 @@ function ProductCard({ product }: { product: DemoProduct }) {
   const { occupied, remaining, buyers } = roomStock(product, orders);
   const discount = savings(product.price, product.retail)?.percent.toFixed(0);
   return <article className="showcase-product">
-    <Link className="showcase-product-cover" href={`/demo/salas/${product.id}`} tabIndex={-1} aria-hidden="true">
+    <Link className="showcase-product-cover" href={`/demo/compras-colectivas/${product.id}`} tabIndex={-1} aria-hidden="true">
       <ProductPhoto product={product} />
       <span className="showcase-discount">−{discount} %</span>
     </Link>
@@ -41,7 +41,7 @@ function ProductCard({ product }: { product: DemoProduct }) {
       <LotMeter product={product} occupied={occupied} />
       <div className="showcase-product-foot">
         <span>{buyers} {buyers === 1 ? 'comprador' : 'compradores'}</span>
-        <Link href={`/demo/salas/${product.id}`} aria-label={`Ver sala de ${product.title}`}>Ver sala <span aria-hidden="true">↗</span></Link>
+        <Link href={`/demo/compras-colectivas/${product.id}`} aria-label={`Ver compra colectiva de ${product.title}`}>Ver compra colectiva <span aria-hidden="true">↗</span></Link>
       </div>
     </div>
   </article>;
@@ -72,7 +72,7 @@ export function ShowcaseMarket() {
       <div className="showcase-hero-visual">
         <ProductPhoto product={featured} priority />
         <span className="showcase-hero-tag">LOTE DE {featured.size} ROLLOS</span>
-        <Link className="showcase-feature" href={`/demo/salas/${featured.id}`}>
+        <Link className="showcase-feature" href={`/demo/compras-colectivas/${featured.id}`}>
           <div><strong>{remaining ? `${remaining === 1 ? 'Queda' : 'Quedan'} ${remaining} ${remaining === 1 ? featured.unit : featured.plural}` : 'Lote completo'}</strong>
             <small>{productPrice(featured.price)} por rollo · Ahorra {savings(featured.price, featured.retail)?.percent.toFixed(0)} %</small>
             <LotMeter product={featured} occupied={occupied} />
@@ -83,7 +83,7 @@ export function ShowcaseMarket() {
     <section className="wrap showcase-market" id="mercado" aria-labelledby="market-title">
       <div className="showcase-section-head">
         <div><span className="showcase-kicker">CATÁLOGO MAYORISTA</span>
-          <h2 id="market-title">Salas del mercado</h2></div>
+          <h2 id="market-title">Compras colectivas del mercado</h2></div>
         <label className="showcase-search"><span aria-hidden="true">⌕</span><input type="search" value={search} placeholder="Buscar un producto" aria-label="Buscar un producto" onChange={event => setSearch(event.target.value)} /></label>
       </div>
       <div className="showcase-tabs" aria-label="Categorías">{sections.map(item =>
@@ -95,7 +95,7 @@ export function ShowcaseMarket() {
     <section className="wrap showcase-how" id="como-funciona">
       <h2>Un lote, entre todos</h2>
       <div className="showcase-how-grid">
-        <article><b>01</b><h3>Elige tu sala</h3><p>Compara el precio y revisa cuántas unidades quedan.</p></article>
+        <article><b>01</b><h3>Elige una compra colectiva</h3><p>Compara el precio y revisa cuántas unidades quedan.</p></article>
         <article><b>02</b><h3>Reserva tu parte</h3><p>Compra las unidades que necesitas. Cada reserva ocupa parte del lote.</p></article>
         <article><b>03</b><h3>Prueba el pago</h3><p>Usa una wallet de prueba o conecta la tuya en Devnet para firmar un mensaje.</p></article>
       </div>
