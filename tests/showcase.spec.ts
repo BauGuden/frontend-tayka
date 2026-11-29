@@ -8,7 +8,7 @@ async function payDemo(page: Page) {
   await expect(page.getByRole('heading', { name: 'Reserva demo confirmada' })).toBeVisible();
   await page.getByText('Ver firma del mensaje').click();
   await expect(page.locator('dialog code')).toHaveText(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/);
-  await page.getByRole('button', { name: 'Volver a la sala' }).click();
+  await page.getByRole('button', { name: 'Volver a la compra colectiva' }).click();
 }
 
 test('perfiles y pago demo sin backend, cupo máximo e historial por comprador', async ({ page }) => {
@@ -17,15 +17,15 @@ test('perfiles y pago demo sin backend, cupo máximo e historial por comprador',
     requests.push(route.request().url());
     return route.abort();
   });
-  await page.goto('/');
+  await page.goto('/demo');
   await expect(page.getByText('Modo demo · compras y pagos simulados')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Salas del mercado' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Compras colectivas del mercado' })).toBeVisible();
   await page.getByRole('button', { name: 'Despensa' }).click();
   await expect(page.getByRole('heading', { name: 'Arroz de grano largo' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Papel higiénico doble hoja' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Todo', exact: true }).click();
   await page.getByRole('searchbox').fill('papel');
-  await page.getByRole('link', { name: 'Ver sala de Papel higiénico doble hoja' }).click();
+  await page.getByRole('link', { name: 'Ver compra colectiva de Papel higiénico doble hoja' }).click();
 
   await expect(page.getByRole('heading', { name: 'Quedan 4 rollos' })).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '12');
@@ -64,7 +64,7 @@ test('perfiles y pago demo sin backend, cupo máximo e historial por comprador',
   await page.getByRole('button', { name: 'Reiniciar demo' }).click();
   await page.getByRole('button', { name: 'Confirmar reinicio' }).click();
   await expect(page.getByText('Elige un perfil de prueba para ver sus reservas.')).toBeVisible();
-  await page.goto('/demo/salas/papel-higienico');
+  await page.goto('/demo/compras-colectivas/papel-higienico');
   await expect(page.getByRole('heading', { name: 'Quedan 4 rollos' })).toBeVisible();
   expect(requests).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -73,7 +73,7 @@ test('perfiles y pago demo sin backend, cupo máximo e historial por comprador',
 
 test('la pasarela admite una wallet estándar y permite recuperarse de un rechazo', async ({ page }) => {
   await installTestWallet(page);
-  await page.goto('/demo/salas/papel-higienico');
+  await page.goto('/demo/compras-colectivas/papel-higienico');
   await page.getByRole('button', { name: 'Reservar y probar pago' }).click();
   await page.getByRole('button', { name: /Luz Mamani/ }).click();
   await page.getByRole('button', { name: 'Continuar a Solana' }).click();
@@ -95,7 +95,7 @@ test('la pasarela admite una wallet estándar y permite recuperarse de un rechaz
 
 test('registra una cuenta e inspecciona y copia la firma después de volver a entrar', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/demo/salas/papel-higienico');
+  await page.goto('/demo/compras-colectivas/papel-higienico');
   await page.getByRole('button', { name: 'Reservar y probar pago' }).click();
   const access = page.getByRole('dialog', { name: 'Acceso de demostración' });
   await access.getByRole('button', { name: 'Registrarme' }).click();
@@ -112,8 +112,11 @@ test('registra una cuenta e inspecciona y copia la firma después de volver a en
   const signature = await page.locator('dialog code').textContent();
   expect(signature).toMatch(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/);
   await page.getByRole('dialog').getByRole('link', { name: /Mis pedidos/ }).click();
+  await expect(page).toHaveURL(/\/demo\/actividad$/);
+  await expect(page.getByRole('heading', { name: 'Mis pedidos' })).toBeVisible();
   await page.getByRole('button', { name: 'Valeria' }).click();
   await access.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await expect(page.getByRole('heading', { name: 'Accede a tus pedidos' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Ver firma' })).toHaveCount(0);
 

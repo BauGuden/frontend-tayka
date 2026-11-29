@@ -2,9 +2,14 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  ...(process.env.TAYKA_TEST_DIST_DIR && {
+    distDir: process.env.TAYKA_TEST_DIST_DIR,
+    typescript: { tsconfigPath: 'tsconfig.playwright.json' },
+  }),
   async rewrites() {
-    return process.env.NODE_ENV === 'development' && !process.env.NEXT_PUBLIC_API_BASE_URL
-      ? [{ source: '/tayka-api/:path*', destination: 'http://localhost:3000/api/v1/:path*' }]
+    const upstream = process.env.TAYKA_API_PROXY_TARGET ?? (process.env.NODE_ENV === 'development' ? 'http://localhost:3000/api/v1' : undefined);
+    return upstream
+      ? [{ source: '/tayka-api/:path*', destination: `${upstream.replace(/\/$/, '')}/:path*` }]
       : [];
   },
 };

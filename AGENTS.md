@@ -11,7 +11,8 @@ La interfaz debe explicar esta idea en pocos segundos: **juntos alcanzamos el pr
 - El backend es NestJS y su API local usa `http://localhost:3000/api/v1`.
 - Swagger está disponible en desarrollo en `http://localhost:3000/api/v1/docs`.
 - Los endpoints públicos actuales son únicamente `GET`. Sirven para catálogo, ofertas, salas y progreso.
-- No existen todavía endpoints públicos para autenticarse, unirse a una sala, pagar, confirmar una firma ni recibir notificaciones.
+- El acceso con Google crea una sesión de Tayka. La billetera se vincula con una firma de Solana y el registro de participación requiere ambos. Swagger documenta este contrato.
+- El pago en cadena, la compra individual y el seguimiento posterior a la participación siguen pendientes. La tienda muestra la participación únicamente después de recibir el registro de NestJS.
 - El módulo llamado `blockchain` conserva un modelo previo orientado a Stellar/Soroban. No debe presentarse como integración Solana.
 - No simular capacidades inexistentes ni afirmar que una compra quedó registrada si solo cambió estado local del navegador.
 
@@ -19,14 +20,14 @@ Antes de implementar una integración, inspeccionar Swagger y `docs/TAYKA_MATRIZ
 
 ## Alcance del frontend
 
-Construir una aplicación responsive y lista para demo con estas experiencias:
+La tienda responsive cubre estas experiencias.
 
-1. **Inicio:** propuesta de valor inmediata, ofertas destacadas, salas próximas a completarse, explicación visual en tres pasos y prueba de integración con Solana Devnet.
+1. **Inicio:** búsqueda, categorías, ofertas con fotografías y compras colectivas próximas a completarse.
 2. **Mercado:** catálogo con búsqueda, categorías, marcas, ciudad, proveedor y estados de carga, vacío y error.
-3. **Detalle del producto/oferta:** galería, variante, proveedor, precio mayorista, precio minorista de referencia, ahorro calculado con precisión decimal, lote mínimo, condiciones, destinos y CTA para entrar a una sala.
-4. **Sala de compra:** cantidad comprometida, cantidad restante, porcentaje de avance, compradores, mínimo de compradores, precio fijado, cuenta regresiva, actividad reciente agregada y acción para participar.
-5. **Flujo de participación:** conectar wallet, elegir cantidad, revisar total y ahorro, firmar, esperar confirmación y mostrar recibo con firma enlazada al explorador de Devnet.
-6. **Actividad personal:** compromisos y estados de transacciones. Esta pantalla debe quedar detrás de la autenticación por wallet cuando exista el contrato backend correspondiente.
+3. **Detalle del producto y la oferta.** Galería, variante, proveedor, precio mayorista, precio minorista de referencia, ahorro decimal, lote mínimo, condiciones, destinos y acceso a la compra colectiva.
+4. **Compra colectiva.** Cantidad comprometida y restante, porcentaje de avance, compradores, precio fijado, plazo y registro de participación.
+5. **Flujo de participación.** Entrar con Google, vincular Phantom u otra billetera compatible, revisar la cantidad, la entrega o retiro y el total, y registrar la participación en NestJS.
+6. **Actividad personal.** Billeteras verificadas e historial de participaciones de la cuenta.
 
 ## Stack recomendado
 
@@ -44,7 +45,7 @@ No fijar versiones de paquetes de memoria. Verificar compatibilidad entre React,
 
 La estética debe sentirse como comercio colectivo confiable de Latinoamérica, no como un dashboard cripto genérico.
 
-- Identidad: cálida, optimista y tangible; combinar tonos tierra/arcilla con verde profundo, marfil y un acento eléctrico asociado a Solana.
+- Usar la identidad de TAYKA con medianoche `#0B061F`, violeta `#6A3DFF`, lavanda `#B9A7FF`, lima `#D5FF6B` y nube `#F8F8FF`. Los recursos suministrados están en `public/brand`.
 - Tipografía: una display con personalidad para titulares y una sans muy legible para datos y acciones.
 - Usar fotografía o ilustración de productos reales en volumen, cajas y comunidad. Evitar monedas flotantes, neón excesivo y fondos espaciales.
 - La barra o anillo de progreso de la sala es el elemento de marca: debe animarse con moderación al actualizarse y respetar `prefers-reduced-motion`.
@@ -114,20 +115,12 @@ Evitar una cascada N+1 ilimitada. Aplicar caché, deduplicación, carga diferida
 
 No implementar el botón de compra como una transferencia arbitraria desde el navegador. Coordinar y añadir contratos backend/programa equivalentes a:
 
-- `POST /auth/solana/challenge`: nonce de un solo uso.
-- `POST /auth/solana/verify`: verifica mensaje firmado, dominio, nonce, expiración y wallet.
 - `POST /commerce/grupos/:id/participaciones/prepare`: valida cupo/precio y devuelve una transacción o instrucciones de Devnet asociadas al grupo, cantidad, wallet e idempotency key.
-- `POST /commerce/grupos/:id/participaciones/confirm`: recibe la firma, verifica confirmación on-chain y registra la participación de forma idempotente.
-- `GET /commerce/grupos/:id/mi-participacion`: estado privado del comprador autenticado.
+- `POST /commerce/grupos/:id/participaciones/confirm`: recibe la firma, verifica la confirmación en cadena y actualiza la obligación de pago de forma idempotente.
 
 El programa on-chain debe definir explícitamente custodia, objetivo del lote, cierre exitoso, cancelación, expiración y reembolso. La firma de wallet demuestra autorización; no debe aceptarse como prueba de pago sin verificar la transacción y sus cuentas/instrucciones en el servidor.
 
-Hasta que existan esos contratos, ofrecer un **modo demo visible**:
-
-- Los datos públicos siguen viniendo del backend real.
-- El flujo de wallet puede conectarse a Devnet y firmar un mensaje de demostración.
-- La UI debe rotular claramente `Demo — no registra una compra`.
-- No alterar el progreso real de la sala con estado local ni mostrar confirmación de pago falsa.
+Hasta que existan esos contratos, la tienda registra participaciones y muestra el pago como pendiente de habilitación. La firma de vinculación demuestra el control de una dirección. `/demo` queda disponible en desarrollo para probar componentes.
 
 ## Estados del flujo Solana
 

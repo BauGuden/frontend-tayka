@@ -110,7 +110,7 @@ export function Checkout({
         );
       }
 
-      setBusyText("Comprobando cupo de la sala…");
+      setBusyText("Comprobando cupo del lote…");
       const receipt: DemoOrder = {
         ...proof,
         id: intent.id,
@@ -177,7 +177,7 @@ export function Checkout({
               type="button"
               onClick={close}
             >
-              Volver a la sala
+              Volver a la compra colectiva
             </button>
             <Link
               className="showcase-inline"

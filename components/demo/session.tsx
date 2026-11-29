@@ -106,27 +106,17 @@ export function ProfilePicker({ close, onSelected }: { close: () => void; onSele
 
 export function ShowcaseNav() {
   const path = usePathname();
-  const live = path !== '/' && !path.startsWith('/demo/');
   const state = useDemoState();
   const user = findDemoProfile(state, state.profile);
   const [picking, setPicking] = useState(false);
-
-  if (live) return <header className="showcase-header">
-    <div className="showcase-strip">Catálogo conectado · Solana Devnet</div>
-    <div className="wrap showcase-nav">
-      <Link className="logo" href="/en-vivo"><span aria-hidden="true">✳</span> TAYKA</Link>
-      <nav aria-label="Principal"><Link href="/mercado">Mercado</Link><Link href="/actividad">Mi actividad</Link></nav>
-      <Link className="showcase-login" href="/">Ir a la demo ↗</Link>
-    </div>
-  </header>;
 
   return <>
     <header className="showcase-header">
       <div className="showcase-strip"><span aria-hidden="true">●</span> Modo demo · compras y pagos simulados</div>
       <div className="wrap showcase-nav">
-        <Link className="logo" href="/"><span aria-hidden="true">✳</span> TAYKA</Link>
+        <Link className="logo" href="/demo"><span aria-hidden="true">✳</span> TAYKA</Link>
         <nav aria-label="Principal">
-          <Link href="/#mercado">Mercado</Link>
+          <Link href="/demo#mercado">Mercado</Link>
           <Link href="/demo/mayorista" aria-current={path === '/demo/mayorista' ? 'page' : undefined}>Mayoristas</Link>
           <Link href="/demo/actividad" aria-current={path === '/demo/actividad' ? 'page' : undefined}>Mis pedidos</Link>
         </nav>

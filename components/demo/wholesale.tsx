@@ -19,7 +19,7 @@ function LotDetail({ product, state }: { product: DemoProduct; state: DemoState 
         <span className="showcase-kicker">{product.category} · {product.city}</span>
         <h2>{product.title}</h2>
       </div>
-      <Link className="showcase-button subtle" href={`/demo/salas/${product.id}`}>Ver sala pública ↗</Link>
+      <Link className="showcase-button subtle" href={`/demo/compras-colectivas/${product.id}`}>Ver compra colectiva publicada ↗</Link>
     </header>
     <div className="seller-progress">
       <div><strong>{stock.occupied} de {product.size} reservadas</strong><span>{stock.remaining ? `${stock.remaining} disponibles` : 'Lote completo'}</span></div>
@@ -60,7 +60,7 @@ export function ShowcaseWholesale() {
   const demoOrders = state.orders.filter(order => ownedIds.has(order.product)).length;
 
   return <section className="wrap showcase seller-page">
-    <Link className="showcase-inline" href="/#mercado">← Volver al mercado</Link>
+    <Link className="showcase-inline" href="/demo#mercado">← Volver al mercado</Link>
     <header className="seller-banner">
       <div>
         <span className="showcase-kicker">CUENTA MAYORISTA · DEMO</span>
@@ -79,7 +79,7 @@ export function ShowcaseWholesale() {
         <div><dt>Unidades reservadas</dt><dd>{reserved}</dd></div>
         <div><dt>Reservas nuevas de la demo</dt><dd>{demoOrders}</dd></div>
       </dl>
-      {published && <p className="seller-notice" role="status">Producto publicado. Su sala ya aparece en el mercado demo.</p>}
+      {published && <p className="seller-notice" role="status">Producto publicado. Su compra colectiva ya aparece en el mercado demo.</p>}
       <div className="seller-columns">
         <section className="seller-card seller-list">
           <h2>Mis lotes</h2>

@@ -17,9 +17,9 @@ export function DemoRoomRoute({ id }: { id: string }) {
   const product = demoCatalog(state).find(item => item.id === id);
   if (product) return <ShowcaseRoom product={product} key={id} />;
   return <section className="wrap showcase showcase-room">
-    {hydrated ? <><h1>Sala no disponible</h1><p>Las publicaciones de prueba se guardan en el navegador donde se crearon.</p>
-      <Link className="showcase-inline" href="/#mercado">← Volver al mercado</Link></> :
-      <p role="status">Cargando sala…</p>}
+    {hydrated ? <><h1>Compra colectiva no disponible</h1><p>Las publicaciones de prueba se guardan en el navegador donde se crearon.</p>
+      <Link className="showcase-inline" href="/demo#mercado">← Volver al mercado</Link></> :
+      <p role="status">Cargando compra colectiva…</p>}
   </section>;
 }
 
@@ -41,7 +41,7 @@ function ShowcaseRoom({ product }: { product: DemoProduct }) {
   }
 
   return <div className="wrap showcase showcase-room">
-    <Link className="showcase-inline" href="/#mercado">← Volver al mercado</Link>
+    <Link className="showcase-inline" href="/demo#mercado">← Volver al mercado</Link>
     <div className="showcase-room-layout">
       <div className="showcase-room-main">
         <ProductPhoto product={product} priority />
@@ -49,7 +49,7 @@ function ShowcaseRoom({ product }: { product: DemoProduct }) {
         <h1>{product.title}</h1>
       </div>
       <section className="showcase-room-panel" aria-label="Disponibilidad y reserva">
-        <div className="showcase-room-status"><span><span className="showcase-dot" /> {stock.remaining ? 'Sala abierta' : 'Lote completo'}</span>
+        <div className="showcase-room-status"><span><span className="showcase-dot" /> {stock.remaining ? 'Compra colectiva abierta' : 'Lote completo'}</span>
           <span>{stock.buyers} compradores</span></div>
         <h2>{stock.remaining ? `${stock.remaining === 1 ? 'Queda' : 'Quedan'} ${stock.remaining} ${stock.remaining === 1 ? product.unit : product.plural}` : 'Se reservó todo el lote'}</h2>
         <LotMeter product={product} occupied={stock.occupied} />
@@ -73,7 +73,7 @@ function ShowcaseRoom({ product }: { product: DemoProduct }) {
           <button type="button" className="showcase-button primary full" onClick={() => start(profile)}>Reservar y probar pago <span aria-hidden="true">→</span></button>
           <p className="showcase-room-footnote"><span className="showcase-dot" /> Pasarela Solana Devnet · Sin cobros reales</p>
         </>}
-        {!stock.remaining && <Link href="/#mercado" className="showcase-button subtle full">Explorar otras salas</Link>}
+        {!stock.remaining && <Link href="/demo#mercado" className="showcase-button subtle full">Explorar otras compras colectivas</Link>}
       </section>
       <div className="showcase-room-details">
         <p>{product.description}</p>
@@ -81,7 +81,7 @@ function ShowcaseRoom({ product }: { product: DemoProduct }) {
       </div>
     </div>
     <section className="showcase-room-activity">
-      <h2>Actividad de la sala</h2>
+      <h2>Actividad del grupo</h2>
       {product.initialQuantities.length > 0 && <p className="showcase-muted">{product.initialQuantities.length} compradores de ejemplo iniciaron este lote.</p>}
       {!product.initialQuantities.length && !related.length && <p className="showcase-muted">Aún no hay reservas en este lote.</p>}
       {related.length > 0 && <ul>{related.slice(0, 6).map(order => <li key={order.id}>

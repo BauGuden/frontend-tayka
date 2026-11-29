@@ -1,53 +1,63 @@
 # TAYKA
 
-## Modo presentación
-
-Ejecuta `pnpm dev` y abre `http://localhost:3001`. La portada y las páginas `/demo/*` funcionan sin NestJS, PostgreSQL ni RPC. Hay cuatro productos, tres perfiles de ejemplo y acceso por correo y contraseña de prueba. Las cuentas creadas desde «Registrarme» se guardan en el navegador, con una derivación PBKDF2 de la contraseña. Usa datos inventados. Desde «Mis pedidos» puedes filtrar por tipo de wallet, abrir cada reserva y copiar su firma de mensaje, incluso después de recargar o volver a iniciar sesión.
-
-En la sala de papel higiénico, cuatro compradores de ejemplo ya reservaron 12 de 16 rollos. Reserva dos como Ana, cambia a Diego y reserva los dos restantes para cerrar el lote. El stock y los compradores únicos se calculan al leer las reservas. Los datos y el acceso de demostración se guardan en el navegador y se comparten entre sus pestañas. Para repetir el recorrido, usa «Reiniciar demo» desde el menú de sesión. El reinicio borra las reservas de prueba y cierra la sesión. Las cuentas de demostración creadas en ese navegador se conservan.
-
-La pasarela muestra el total en Bs y un equivalente en SOL calculado con una cotización ficticia. La wallet de prueba usa Solana Kit para generar una clave temporal y firmar y verificar un mensaje de intención. La opción «Usar mi wallet Devnet» conecta una extensión Wallet Standard para firmar ese mensaje de demostración. El comprobante es local. La firma requiere HTTPS o un origen localhost. Para presentar en un teléfono físico, sirve el frontend por HTTPS.
-
-Las páginas de integración con NestJS siguen accesibles desde `/en-vivo`. El modo presentación y la integración usan datos independientes.
-
-## Arquitectura y sistema visual
-
-Next.js App Router define las rutas. Los componentes cliente consultan NestJS con TanStack Query, caché compartida y polling visible cada 4 s. Los DTOs reflejan Swagger y los cálculos de comercio usan decimales. El adaptador Solana contiene la conexión y la firma de demostración.
-
-| Ruta | Experiencia |
-| --- | --- |
-| `/` | Mercado y salas de demostración |
-| `/demo/salas/[id]` | Cupo, revisión, pasarela y comprobante local |
-| `/demo/actividad` | Reservas del perfil de ejemplo |
-| `/en-vivo` | Propuesta, ofertas reales y prueba de RPC Devnet |
-| `/mercado` | Catálogo y filtros |
-| `/productos/[id]` | Producto, galería, variantes y ofertas |
-| `/ofertas/[id]` | Precio, ahorro, proveedor, destinos y salas |
-| `/salas/[id]` | Progreso, cuenta regresiva y participación demo |
-| `/actividad` | Disponibilidad de actividad privada |
-
-La paleta usa marfil, verde profundo, terracota y acento violeta para Devnet. Los titulares usan serif y el contenido operativo usa sans. El progreso, el ahorro y la cantidad restante tienen prioridad en las vistas de compra.
+Next.js y TanStack Query conectan el marketplace con NestJS. El catálogo, los destinos, los precios y el progreso salen de la base de Tayka. Los importes se calculan con `decimal.js`.
 
 ## Desarrollo
 
-Usa Node.js 24 y pnpm. Arranca NestJS y su PostgreSQL. La demo con datos necesita productos, ofertas vigentes y salas abiertas en el backend. Ejecuta `pnpm install` y `pnpm dev` en el frontend. El frontend usa el puerto 3001 y el backend el 3000. En desarrollo, Next reenvía `/tayka-api` a `http://localhost:3000/api/v1` para mantener las consultas en el mismo origen. Para un despliegue, define `NEXT_PUBLIC_API_BASE_URL` al compilar y habilita el origen del frontend en el backend si son distintos.
+Usa Node.js 24 y la versión de pnpm indicada en cada `package.json`. En `backend-tayka`, configura PostgreSQL en `.env` con `DATABASE_ENABLED=true` y ejecuta:
 
-Swagger se publica en `/api/v1/docs` y `/api/v1/docs-json`. El esquema generado desde el módulo NestJS y la matriz del backend documentan 38 rutas GET. Las relaciones se cargan al abrir las vistas y las listas usan páginas o lotes acotados. Para indexar ofertas por producto y ordenar todas las salas por progreso a escala, el backend necesitaría un endpoint agregador con paginación y ordenamiento.
+```powershell
+pnpm migration:run
+pnpm seed:run
+pnpm start:dev
+```
 
-## Contrato pendiente para compras
+En `frontend-tayka`, ejecuta `pnpm dev` una vez y deja abierta la pestaña de `http://localhost:3001`. Turbopack aplica Fast Refresh cuando guardas componentes y estilos. Usa `pnpm start` para servir una compilación de producción. Next reenvía `/tayka-api` a `http://localhost:3000/api/v1` durante el desarrollo. Para un entorno desplegado con el mismo origen, compila con `NEXT_PUBLIC_API_BASE_URL=/tayka-api` y `TAYKA_API_PROXY_TARGET` apuntando a la URL interna de NestJS que incluye `/api/v1`. Configura `FRONTEND_URL` en NestJS con el origen público exacto.
 
-- `POST /auth/solana/challenge` entrega nonce de un solo uso, dominio y vencimiento.
-- `POST /auth/solana/verify` verifica esos datos y la firma de la wallet antes de emitir una sesión.
-- `POST /commerce/grupos/:id/participaciones/prepare` valida cupo, precio, cantidad y wallet. Emite instrucciones o transacción Devnet y vincula la clave de idempotencia a la intención.
-- `POST /commerce/grupos/:id/participaciones/confirm` verifica confirmación, programa, cuentas e instrucciones en servidor y registra la participación de forma idempotente.
-- `GET /commerce/grupos/:id/mi-participacion` devuelve el estado privado con sesión válida.
+### Google y billeteras
 
-El API público de progreso entrega solamente totales, sin un historial cronológico de actividad. La sala muestra la hora de la última lectura y los agregados vigentes.
+Crea un cliente OAuth de tipo **Aplicación web** en [Google Auth Platform](https://console.cloud.google.com/auth/overview). En **Branding**, configura el nombre TAYKA y el correo de soporte. En **Audience**, elige **External** para cuentas de Google ajenas a tu organización. En **Clients**, registra `http://localhost:3001/tayka-api/auth/google/callback` como URI de redirección autorizada de desarrollo. En el `.env` de `backend-tayka`, define:
 
-El programa debe definir custodia, objetivo del lote, cierre, cancelación, expiración y reembolsos. Los cambios de cupo y confirmación deben tolerar concurrencia y reintentos. El demo actual firma un mensaje local y muestra el comprobante de firma. El explorador enlaza la cuenta en Devnet porque existe una firma de mensaje sin transacción.
+```dotenv
+FRONTEND_URL=http://localhost:3001
+GOOGLE_CLIENT_ID=tu-id-de-cliente.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=tu-secreto-de-cliente
+GOOGLE_REDIRECT_URI=http://localhost:3001/tayka-api/auth/google/callback
+```
+
+Reinicia NestJS. Abre `/registro`, elige **Comprador** o **Tienda** y continúa con Google. Para una prueba entre varios usuarios en distintos dispositivos, despliega TAYKA en una URL HTTPS común con acceso a la misma base de datos. Usa un cliente de producción con la URI `https://TU-DOMINIO/tayka-api/auth/google/callback`, configura el origen HTTPS en `FRONTEND_URL` y publica la app OAuth externa según lo indicado por Google Cloud. Mantén el ID y el secreto del lado del servidor. [Configurar credenciales de Google](https://developers.google.com/workspace/guides/create-credentials?hl=es) · [Audiencia OAuth](https://support.google.com/cloud/answer/15549945?hl=es)
+
+Después de iniciar sesión, el comprador puede vincular Phantom u otra billetera compatible con Wallet Standard. La extensión firma un desafío de un solo uso. En un teléfono con HTTPS, «Abrir Phantom» abre un enlace temporal en la app. Tras firmar, el comprador vuelve al navegador donde inició sesión. La cuenta de Tayka conserva las direcciones verificadas.
+
+## Recorridos
+
+| Ruta | Experiencia |
+| --- | --- |
+| `/` | Banner, categorías, ofertas y compras colectivas públicas |
+| `/mercado` | Búsqueda, filtros, imágenes y precios mayoristas |
+| `/productos/[id]` | Fotos, variantes y ofertas |
+| `/ofertas/[id]` | Proveedor, ahorro, destinos y compras colectivas |
+| `/compras-colectivas/[id]` | Progreso, cantidad, entrega o retiro y registro de participación |
+| `/actividad` | Cuenta de Google, billeteras e historial privado |
+| `/registro` | Alta con Google como comprador o tienda |
+| `/tienda` | Alta del comercio y publicación con foto, precio y lote público |
+| `/demo` | Pruebas locales de interfaz, disponibles en desarrollo |
+
+El registro de participación requiere sesión y billetera verificada. NestJS vuelve a validar la oferta, el destino, la cantidad y el cupo antes de guardar. El pago real y el seguimiento logístico posterior dependen de sus integraciones de servidor. La firma de vinculación verifica únicamente la dirección de la billetera.
+
+Una cuenta de comprador también puede abrir su tienda desde **Mi cuenta**. Al publicar se guardan el producto, la foto, la oferta y la compra colectiva en la misma transacción. La tienda declara su ciudad de retiro durante el registro y el precio se publica en bolivianos. Se aceptan fotos JPEG, PNG o WebP de hasta 2 MB.
+
+Las imágenes de marca están en `public/brand`. La portada usa la identidad TAYKA suministrada y mantiene su mensaje y llamada a la acción en HTML editable. `tayka-campana.webp` es la campaña suministrada y `tayka-banner.png` es la propuesta generada con ImageGen.
 
 ## Verificación
 
-Ejecuta `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm exec playwright install chromium`, `pnpm test:e2e` y `pnpm build`. Las respuestas controladas y la wallet simulada pertenecen únicamente a las pruebas Playwright.
+```powershell
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm exec playwright install chromium
+pnpm test:e2e
+pnpm build
+```
 
-Para poblar una base local de demostración con las migraciones aplicadas, ejecuta `psql -v ON_ERROR_STOP=1 -f demo/tayka.sql` con la conexión PostgreSQL de desarrollo. La semilla registra un lote al 76 %, con 24 cajas y un comprador pendientes para alcanzar los mínimos. Volver a ejecutarla renueva los plazos. El frontend consulta el resultado a través de NestJS.
+Playwright tiene perfiles de escritorio y móvil. Se puede usar Chrome instalado con `TAYKA_TEST_BROWSER=chrome`.

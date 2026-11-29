@@ -65,7 +65,7 @@ export const products: readonly DemoProduct[] = [
     backdrop: '#d8cee1', supplier: wholesaler.name, supplierId: wholesaler.id, city: 'Santa Cruz',
     unit: 'barra', plural: 'barras', size: 24, price: '4', retail: '5.5',
     initialQuantities: [6, 5, 4, 3],
-    description: 'Barras de jabón para lavado de ropa. El lote de 24 barras se reparte entre hogares y negocios de la sala.',
+    description: 'Barras de jabón para lavado de ropa. El lote de 24 barras se reparte entre hogares y negocios del grupo.',
   },
 ] as const;
 
@@ -153,10 +153,10 @@ export function roomStock(product: DemoProduct, orders: DemoOrder[]) {
 export function addDemoOrder(state: DemoState, order: DemoOrder): DemoState {
   if (state.orders.some(existing => existing.id === order.id)) return state;
   if (state.profile !== order.profile) throw new Error('La cuenta cambió. Vuelve a entrar y revisa tu pedido.');
-  if (order.profile === wholesaler.id) throw new Error('Usa un perfil comprador para participar en la sala.');
+  if (order.profile === wholesaler.id) throw new Error('Usa un perfil comprador para participar en la compra colectiva.');
   const product = demoCatalog(state).find(item => item.id === order.product);
   if (!product || !Number.isSafeInteger(order.amount) || order.amount < 1 || order.amount > roomStock(product, state.orders).remaining) {
-    throw new Error('El cupo cambió. Vuelve a la sala y ajusta la cantidad.');
+    throw new Error('El cupo cambió. Vuelve a la compra colectiva y ajusta la cantidad.');
   }
   return { ...state, orders: [order, ...state.orders] };
 }
