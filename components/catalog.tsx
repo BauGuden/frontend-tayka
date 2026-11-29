@@ -21,14 +21,14 @@ export function Price({ value, reference, currency }: { value: string; reference
   </div>;
 }
 
-export function Meter({ current, minimum, unit }: { current: string; minimum: string; unit?: string }) {
+export function Meter({ current, minimum, unit, paid = false }: { current: string; minimum: string; unit?: string; paid?: boolean }) {
   const { percent, remaining } = progress(current, minimum);
   const names: Record<string, string> = { caja: 'cajas', pieza: 'piezas', paquete: 'paquetes' };
   const displayUnit = unit && !remaining.eq(1) ? names[unit] ?? unit : unit;
   return <div className="meter">
     <div className="split"><strong>{remaining.isZero() ? 'Meta de unidades alcanzada' : `Faltan ${quantity(remaining)}${displayUnit ? ` ${displayUnit}` : ' del lote'}`}</strong><span>{Math.floor(percent)} %</span></div>
-    <div className="track" role="progressbar" aria-label="Lote comprometido" aria-valuenow={percent}><span style={{ width: `${percent}%` }} /></div>
-    <small>{quantity(current)} de {quantity(minimum)} comprometidos</small>
+    <div className="track" role="progressbar" aria-label={paid ? 'Unidades pagadas del lote' : 'Lote comprometido'} aria-valuenow={percent}><span style={{ width: `${percent}%` }} /></div>
+    <small>{quantity(current)} de {quantity(minimum)} {paid ? 'pagados' : 'comprometidos'}</small>
   </div>;
 }
 

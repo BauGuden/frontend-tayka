@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { Cuenta, Participacion } from '@/lib/dto';
 import { ApiError, apiUrl, get, post } from '@/lib/api';
 import { money, quantity } from '@/lib/commerce';
+import { CollectivePayment } from './collective-payment';
 import { LoadState, useApi } from './data';
 import dynamic from 'next/dynamic';
 
@@ -46,12 +47,12 @@ export function ParticipationStatus({ record }: { record: Participacion }) {
   const labels: Record<string, string> = { activo: 'Participación registrada', retirado: 'Retirada', reemplazado: 'Reemplazada', cancelado: 'Cancelada', completado: 'Participación completada' };
   return <><span className="network">{labels[record.estado] ?? record.estado}</span>
     <p>{quantity(record.cantidad)} · {record.modalidadEntrega === 'envio' ? 'Envío' : 'Retiro'}{record.totalAdeudado && <> · {money(record.totalAdeudado, record.moneda)}</>}</p>
-    {record.estado === 'activo' && <p>El pago en Solana está pendiente de habilitación.</p>}</>;
+    </>;
 }
 
 export function Account({ accessState }: { accessState?: string }) {
   const session = useAccount();
-  const history = useApi<Participacion[]>('commerce/mi-actividad', {}, Boolean(session.data));
+  const history = useApi<Participacion[]>('commerce/mi-actividad', {}, Boolean(session.data), true);
   const client = useQueryClient();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -78,7 +79,7 @@ export function Account({ accessState }: { accessState?: string }) {
       </div>
       <h2>Mis participaciones</h2>
       {!history.data ? <LoadState error={history.error} retry={history.refetch} /> : history.data.length ? <div className="grid">
-        {history.data.map((record) => <article key={record.id} className="card"><h3>{record.titulo}</h3><ParticipationStatus record={record} /><Link href={`/compras-colectivas/${record.grupoId}`} className="text-link">Ver compra colectiva</Link></article>)}
+        {history.data.map((record) => <article key={record.id} className="card"><h3>{record.titulo}</h3><ParticipationStatus record={record} /><CollectivePayment record={record} wallets={session.data!.billeteras} /><Link href={`/compras-colectivas/${record.grupoId}`} className="text-link">Ver compra colectiva</Link></article>)}
       </div> : <p className="notice">Aquí aparecerán tus participaciones cuando te unas a un lote.</p>}
     </>}
   </section>;

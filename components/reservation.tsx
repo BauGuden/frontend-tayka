@@ -9,13 +9,14 @@ import { decimal, money } from '@/lib/commerce';
 import type { Ciudad, DestinoOferta, GrupoCompra, Participacion } from '@/lib/dto';
 import { GoogleAccess, ParticipationStatus, useAccount } from './account';
 import { LoadState, useApi } from './data';
+import { CollectivePayment } from './collective-payment';
 
 const WalletLink = dynamic(() => import('./wallet-link').then((module) => module.WalletLink), { ssr: false });
 
 export function Reservation({ room, unit, maximum, enabled }: { room: GrupoCompra; unit?: string; maximum?: string; enabled: boolean }) {
   const client = useQueryClient();
   const session = useAccount();
-  const previous = useApi<{ participacion: Participacion | null }>(`commerce/grupos/${room.id}/mi-participacion`, {}, Boolean(session.data));
+  const previous = useApi<{ participacion: Participacion | null }>(`commerce/grupos/${room.id}/mi-participacion`, {}, Boolean(session.data), true);
   const destinations = useApi<DestinoOferta[]>(`commerce/ofertas/${room.ofertaId}/destinos`, { limit: '100' });
   const cities = useApi<Ciudad[]>('geography/ciudades', { limit: '100' });
   const [wallet, setWallet] = useState('');
@@ -32,8 +33,8 @@ export function Reservation({ room, unit, maximum, enabled }: { room: GrupoCompr
   const unauthenticated = session.data === null;
 
   return <aside className="card participate" id="participar">
-    <h2>Reserva tu parte</h2>
-    {previous.data?.participacion ? <><ParticipationStatus record={previous.data.participacion} /><Link href="/actividad" className="text-link">Ver mis participaciones</Link></> : <>
+    <h2>{previous.data?.participacion ? "Tu participación" : "Reserva tu parte"}</h2>
+    {previous.data?.participacion ? <><ParticipationStatus record={previous.data.participacion} /><CollectivePayment record={previous.data.participacion} wallets={session.data?.billeteras ?? []} /><Link href="/actividad" className="text-link">Ver mis participaciones</Link></> : <>
       {!enabled && <p role="status">Esta compra colectiva no admite nuevas participaciones en este momento.</p>}
       <form onSubmit={async (event) => {
         event.preventDefault();
@@ -42,7 +43,7 @@ export function Reservation({ room, unit, maximum, enabled }: { room: GrupoCompr
         try {
           const participacion = await post<Participacion>(`commerce/grupos/${room.id}/participaciones`, { cantidad: amount, destinoId: option.id, direccion: address });
           client.setQueryData([`commerce/grupos/${room.id}/mi-participacion`, {}], { participacion });
-          await Promise.all([client.invalidateQueries({ queryKey: [`commerce/grupos/${room.id}/progreso`] }), client.invalidateQueries({ queryKey: ['commerce/mi-actividad'] })]);
+          await Promise.all([client.invalidateQueries({ queryKey: [`commerce/grupos/${room.id}/progreso`] }), client.invalidateQueries({ queryKey: [`commerce/grupos/${room.id}`] }), client.invalidateQueries({ queryKey: ['commerce/mi-actividad'] })]);
         } catch (cause) { setError(cause instanceof ApiError ? cause.message : 'No pudimos registrar la participación. Puedes reintentar.'); }
         finally { setPending(false); }
       }}>
@@ -60,7 +61,7 @@ export function Reservation({ room, unit, maximum, enabled }: { room: GrupoCompr
         previous.isError ? <LoadState error={previous.error} retry={previous.refetch} /> :
         !address || session.data.billeteras.length > 1 ? <WalletLink wallets={session.data.billeteras} onAddress={setWallet} /> :
         <p className="wallet-confirmed">Billetera verificada · {address.slice(0, 6)}…{address.slice(-4)}</p>)}
-      <p className="checkout-label">El registro reserva tu parte del lote. El pago en Solana está pendiente de habilitación.</p>
+      <p className="checkout-label">El registro reserva tu parte del lote.</p>
     </>}
   </aside>;
 }

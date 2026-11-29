@@ -30,7 +30,10 @@ export function Room({ id, accessState }: { id: string; accessState?: string }) 
   }, []);
 
   const room = group.data;
-  const paymentPhase = room?.estado === 'pago_abierto';
+  const data = snapshot.data;
+  const state = data?.estado ?? room?.estado;
+  const paymentPhase = state === 'pago_abierto';
+  const open = state === 'abierto' || paymentPhase;
   const deadline = paymentPhase ? room?.plazoPago : room?.plazoAdhesion;
   const remaining = deadline && now !== null ? Date.parse(deadline) - now : null;
   const expired = remaining !== null && remaining <= 0;
@@ -41,7 +44,6 @@ export function Room({ id, accessState }: { id: string; accessState?: string }) 
   }, [expired, refreshRoom]);
 
   if (!room || group.isError) return <section className="wrap section"><LoadState error={group.error} retry={group.refetch} /></section>;
-  const data = snapshot.data;
   const unit = variant.data?.unidad;
   const reference = offer.data?.codigoMoneda === room.codigoMoneda ? offer.data.precioMinoristaReferencia : null;
   const max = data ? progress(data.cantidad, data.cantidadMinima).remaining : null;
@@ -49,7 +51,7 @@ export function Room({ id, accessState }: { id: string; accessState?: string }) 
   const unitStep = ['pieza', 'caja', 'paquete'].includes(unit ?? '') ? '1' : '0.001';
   const reserve = missingBuyers?.gt(1) ? missingBuyers.minus(1).times(unitStep) : '0';
   const offerCapacity = data && offer.data?.cantidadMaxima ? decimal(offer.data.cantidadMaxima).minus(data.cantidad).minus(reserve) : null;
-  const enabled = remaining !== null && remaining > 0 && room.estado === 'abierto' && !!data && !snapshot.isError && !!variant.data && !!offer.data && !offer.isError && !(offerCapacity?.lte(0));
+  const enabled = remaining !== null && remaining > 0 && state === 'abierto' && !!data && !snapshot.isError && !!variant.data && !!offer.data && !offer.isError && !(offerCapacity?.lte(0));
 
   return <section className="wrap section">
     <Link className="text-link" href={`/ofertas/${room.ofertaId}`}>← Volver a la oferta</Link>
@@ -60,15 +62,21 @@ export function Room({ id, accessState }: { id: string; accessState?: string }) 
         <p>Precio fijado por {unit ?? 'unidad'}</p>
         {enabled && <a href="#participar" className="text-link room-jump">Ir a participar ↓</a>}
         <div className="card room-progress">
-          <div className="split"><h2>Avance del lote</h2><span className="network">{room.estado === 'pago_abierto' ? 'Etapa de pago' : expired ? 'Plazo vencido' : 'Adhesión abierta'}</span></div>
+          <div className="split"><h2>Avance del lote</h2><span className="network">{state === 'listo_para_compra' ? 'Lote completado' : state === 'cancelado' ? 'Lote cancelado' : open && (expired || data?.minimosPagados) ? 'Cierre en curso' : paymentPhase ? 'Etapa de pago' : 'Adhesión abierta'}</span></div>
           {!data || snapshot.isError ? <LoadState error={snapshot.error} retry={snapshot.refetch} /> : <>
+            <h3>Unidades reservadas</h3>
             <Meter current={data.cantidad} minimum={data.cantidadMinima} unit={unit} />
-            <p><strong>{data.compradores} compradores</strong> · mínimo de {data.minimoCompradores}</p>
-            {missingBuyers?.gt(0) && <p>{missingBuyers.eq(1) ? 'Falta 1 comprador' : `Faltan ${quantity(missingBuyers)} compradores`} para el mínimo.</p>}
-            {max?.isZero() && <p>{missingBuyers?.gt(0) ? 'Meta de cantidad alcanzada.' : 'El lote alcanzó sus mínimos de cantidad y compradores.'}</p>}
+            <p><strong>{data.compradores} {data.compradores === '1' ? 'comprador' : 'compradores'}</strong> · mínimo de {data.minimoCompradores}</p>
+            {state === 'abierto' && !expired && missingBuyers?.gt(0) && <p>{missingBuyers.eq(1) ? 'Falta 1 comprador' : `Faltan ${quantity(missingBuyers)} compradores`} para el mínimo.</p>}
+            {open && max?.isZero() && <p>{missingBuyers?.gt(0) ? 'Meta de cantidad alcanzada.' : 'El lote alcanzó sus mínimos de cantidad y compradores.'}</p>}
+            {data.cantidadPagada != null && <div className="paid-progress">
+              <h3>Unidades pagadas</h3>
+              <Meter current={data.cantidadPagada} minimum={data.cantidadMinima} unit={unit} paid />
+              <p><strong>{data.compradoresPagados} {data.compradoresPagados === '1' ? 'comprador' : 'compradores'} con pago confirmado</strong> · mínimo de {data.minimoCompradores}</p>
+            </div>}
             <small>Última lectura del progreso · {new Date(snapshot.dataUpdatedAt).toLocaleTimeString('es-BO', { timeZone: 'America/La_Paz' })}</small>
           </>}
-          <p>{paymentPhase ? 'Plazo de pago' : 'Tiempo para adherirse'} · <strong>{remaining === null ? 'Calculando…' : expired ? 'Vencido' : countdown(remaining)}</strong></p>
+          {open && <p>{paymentPhase ? 'Plazo de pago' : 'Tiempo para adherirse'} · <strong>{remaining === null ? 'Calculando…' : expired ? 'Vencido' : countdown(remaining)}</strong></p>}
         </div>
         {offer.data?.descripcionCondiciones && <section className="room-progress"><h2>Condiciones de la oferta</h2><p>{offer.data.descripcionCondiciones}</p></section>}
         {offer.isError && <LoadState error={offer.error} retry={offer.refetch} />}

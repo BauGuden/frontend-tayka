@@ -101,6 +101,11 @@ export type ProgresoGrupo = {
   minimoCompradores: number;
   cantidad: string;
   compradores: string;
+  cantidadPagada?: string;
+  compradoresPagados?: string;
+  minimosReservados?: boolean;
+  minimosPagados?: boolean;
+  estado?: string;
 };
 
 export type Cuenta = {
@@ -124,4 +129,40 @@ export type Participacion = {
   modalidadEntrega: 'retiro' | 'envio';
   estado: string;
   estadoGrupo: string;
+  pago?: PagoSolana;
+};
+
+export type PagoSolana = {
+  intentoId: string | null;
+  habilitado: boolean;
+  permitePreparar: boolean;
+  anticipado: boolean;
+  estado: 'preparado' | 'enviado' | 'confirmado' | 'vencido' | 'fallido' | null;
+  venceEn: string | null;
+  monto: string | null;
+  moneda: string;
+  lamports: string | null;
+  tasaLamports: string | null;
+  direccion: string | null;
+  firma: string | null;
+  motivo: string | null;
+  reembolso: { estado: 'aprobado' | 'procesando' | 'completado'; firma: string | null; motivo: string | null } | null;
+};
+
+export type PagoPreparado = {
+  id: string;
+  red: 'solana:localnet';
+  direccion: string;
+  tesoreria: string;
+  monto: string;
+  moneda: string;
+  lamports: string;
+  tasaLamports: string;
+  comisionLamports: string | null;
+  referencia: string;
+  blockhash: string;
+  ultimaAlturaValida: string;
+  venceEn: string;
+  anticipado: boolean;
+  transaccion: string;
 };
